@@ -1,8 +1,8 @@
 // Formula Play offline support.
 // The app is one page. This keeps a copy of it and its icons so it opens without a connection,
 // and fetches a fresh copy whenever the phone is online.
-const VERSION = 'formula-play-v69';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const VERSION = 'formula-play-v71';
+const SHELL = ['./', './index.html', './calm-pour/index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -25,7 +25,7 @@ self.addEventListener('fetch', event => {
   // The page itself: newest copy when online, saved copy when not.
   if (req.mode === 'navigate') {
     // The saved copy of this page (each page is saved under its own address).
-    const saved = () => caches.match(req).then(hit => hit || (url.pathname.includes('/prototype-lab/') ? caches.match('./prototype-lab/index.html') : url.pathname.includes('/solve/') ? caches.match('./solve/index.html') : caches.match('./index.html').then(h => h || caches.match('./'))));
+    const saved = () => caches.match(req).then(hit => hit || (url.pathname.includes('/prototype-lab/') ? caches.match('./prototype-lab/index.html') : url.pathname.includes('/solve/') ? caches.match('./solve/index.html') : url.pathname.includes('/calm-pour/') ? caches.match('./calm-pour/index.html') : caches.match('./index.html').then(h => h || caches.match('./'))));
     event.respondWith(
       fetch(req)
         .then(res => {
