@@ -466,6 +466,211 @@ const ST = (function (SV) {
     mistakes: ["It's first × second ÷ recaptured marked, not the other way round.", "Assumes marks don't wash off and animals mix back in."],
     ex: "40 beetles are caught and marked. Later 50 are caught, 8 of which are marked. Estimate the population." }));
 
+  /* ============================ ADDED IN UPDATE 72 ============================ */
+  L.push(build({ id: "weight", subj: "physics", name: "Weight & gravity (W = mg)", icon: "🪐", draw: "weight",
+    kw: ["weight", "weigh", "weighs", "gravitational field strength", "on the moon", "on mars", "on earth", "on jupiter", "n/kg"],
+    vars: [V("m", "m", "Mass", "kg", "mass", ["mass"], { ask: ["mass"] }), V("g", "g", "Gravitational field strength", "m/s²", "accel", ["gravity", "field strength", "g is", "g ="], { ask: ["field strength", "value of g", "gravity on"] }), V("W", "W", "Weight", "N", "force", ["weight", "weighs"], { ask: ["weight", "weigh", "how heavy"] })],
+    eqs: [E("W", "m*g", { m: "W/g", g: "W/m" })], finds: ["W", "m", "g"],
+    phrases: [{ re: /on (the )?earth/, set: { g: 9.81 } }, { re: /on the moon/, set: { g: 1.62 } }, { re: /on mars/, set: { g: 3.71 } }, { re: /on jupiter/, set: { g: 24.8 } }],
+    detect(t) { return /\bweigh(t|s)?\b/i.test(t) && /moon|mars|jupiter|earth|field strength|n\/kg|planet/i.test(t) ? 16 : 0; },
+    idea: "Mass is how much stuff there is and never changes. Weight is the pull of gravity on that mass, so it depends on where you are.",
+    alt: "Think of g as newtons per kilogram: every kilogram is pulled with g newtons.",
+    mistakes: ["Mass (kg) and weight (N) are different things.", "g is about 9.8 on Earth but only 1.6 on the Moon."],
+    ex: "An astronaut has a mass of 75 kg. What is her weight on the Moon?" }));
+
+  L.push(build({ id: "period", subj: "physics", name: "Frequency & period", icon: "⏱️", draw: "period",
+    kw: ["period", "time period", "frequency", "oscillation", "oscillations", "vibrates", "vibrations", "per second", "one complete", "one swing", "one wave"],
+    vars: [V("f", "f", "Frequency", "Hz", "frequency", ["frequency"], { ask: ["frequency", "how many per second"] }), V("T", "T", "Period", "s", "time", ["period", "takes", "every"], { ask: ["period", "time for one", "how long does one"] })],
+    eqs: [E("f", "1/T", { T: "1/f" })], finds: ["T", "f"],
+    detect(t) { const q = SV.quantities(t); return /\bperiod\b|time for one/i.test(t) && !q.some(x => x.dim === "length" || x.dim === "speed") ? 14 : 0; },
+    idea: "Period is the time for one complete cycle. Frequency is how many cycles fit in one second, so each is 1 ÷ the other.",
+    alt: "If something happens 50 times a second, each one must last one-fiftieth of a second.",
+    mistakes: ["Convert milliseconds to seconds first.", "A higher frequency means a shorter period, not a longer one."],
+    ex: "A tuning fork vibrates with a frequency of 250 Hz. What is the period of one vibration?" }));
+
+  L.push(build({ id: "pendulum", subj: "physics", name: "Pendulum period", icon: "🕰️", draw: "pendulum",
+    kw: ["pendulum", "swing", "bob", "string", "period", "length of the pendulum", "grandfather clock"], consts: { g: 9.81 },
+    vars: [V("L", "L", "Length", "m", "length", ["length", "long", "string"], { ask: ["length", "how long must", "how long should"] }), V("T", "T", "Period", "s", "time", ["period", "takes", "every"], { ask: ["period", "time for one", "how long does one", "time of one"] })],
+    eqs: [E("T", "2*PI*sqrt(L/g)", { L: "g*(T/(2*PI))^2" })], finds: ["T", "L"],
+    detect(t) { return /pendulum/i.test(t) && /period|swing|length|long/i.test(t) && !/energy|speed at|how fast|height/i.test(t) ? 18 : 0; },
+    idea: "A pendulum's swing time depends only on its length and gravity, not on the mass of the bob: T = 2π√(L ÷ g).",
+    alt: "A pendulum four times as long takes twice as long for each swing.",
+    mistakes: ["The mass of the bob does not matter.", "Use the length in metres.", "Take the square root of L ÷ g before multiplying by 2π."],
+    ex: "A pendulum is 0.80 m long. Find the period of one swing." }));
+
+  L.push(build({ id: "refraction", subj: "physics", name: "Refraction (refractive index)", icon: "🔦", draw: "refraction",
+    kw: ["refraction", "refracted", "refractive index", "angle of incidence", "angle of refraction", "snell", "glass block", "into glass", "into water", "ray of light", "bends"],
+    vars: [V("i", "i", "Angle of incidence", "°", "angle", ["incidence", "hits", "strikes", "enters"], { ord: 1, ask: ["angle of incidence"] }), V("r", "r", "Angle of refraction", "°", "angle", ["refraction", "refracted"], { ord: 2, ask: ["angle of refraction", "refracted angle"] }), V("n", "n", "Refractive index", "", "none", ["refractive index", "index"], { ask: ["refractive index"] })],
+    eqs: [E("n", "sin(i)/sin(r)", { r: "asin(sin(i)/n)", i: "asin(n*sin(r))" })], finds: ["n", "r", "i"],
+    detect(t) { return /refract|snell/i.test(t) && !/critical/i.test(t) ? 18 : 0; },
+    idea: "Light slows down in glass or water and bends towards the normal. The refractive index compares the two angles: n = sin i ÷ sin r.",
+    alt: "A bigger refractive index means more bending, so a smaller angle of refraction.",
+    mistakes: ["Measure both angles from the normal, not from the surface.", "Use sin of the angles, not the angles themselves.", "Set the calculator to degrees."],
+    ex: "A ray of light enters a glass block at an angle of incidence of 40°. The angle of refraction is 25°. Find the refractive index." }));
+
+  L.push(build({ id: "critical", subj: "physics", name: "Critical angle", icon: "💎", draw: "refraction",
+    kw: ["critical angle", "total internal reflection", "refractive index", "optical fibre", "optical fiber", "diamond"],
+    vars: [V("n", "n", "Refractive index", "", "none", ["refractive index", "index"], { ask: ["refractive index"] }), V("c", "c", "Critical angle", "°", "angle", ["critical"], { ask: ["critical angle"] })],
+    eqs: [E("c", "asin(1/n)", { n: "1/sin(c)" })], finds: ["c", "n"],
+    detect(t) { return /critical angle|total internal/i.test(t) ? 24 : 0; },
+    idea: "Above the critical angle, light inside glass cannot escape and reflects back in. sin c = 1 ÷ n.",
+    alt: "The bigger the refractive index, the smaller the critical angle, which is why diamond sparkles.",
+    mistakes: ["It is 1 ÷ n, not n ÷ 1.", "Use the inverse sine (sin⁻¹) to get the angle."],
+    ex: "Glass has a refractive index of 1.5. Calculate its critical angle." }));
+
+  L.push(build({ id: "transformer", subj: "physics", name: "Transformers", icon: "🔌", draw: "transformer",
+    kw: ["transformer", "primary", "secondary", "turns", "coil", "step-up", "step-down", "step up", "step down"],
+    vars: [V("Vp", "Vp", "Primary voltage", "V", "voltage", ["primary", "input", "mains", "supply"], { ord: 1, ask: ["primary voltage", "input voltage"] }), V("Vs", "Vs", "Secondary voltage", "V", "voltage", ["secondary", "output"], { ord: 2, ask: ["secondary voltage", "output voltage"] }), V("Np", "Np", "Turns on the primary", "", "none", [], { ord: 1, ask: ["turns on the primary", "primary turns", "primary coil"] }), V("Ns", "Ns", "Turns on the secondary", "", "none", [], { ord: 2, ask: ["turns on the secondary", "secondary turns", "secondary coil", "how many turns"] })],
+    eqs: [E("Vs", "Vp*Ns/Np", { Vp: "Vs*Np/Ns", Ns: "Np*Vs/Vp", Np: "Ns*Vp/Vs" })], finds: ["Vs", "Ns", "Vp", "Np"],
+    detect(t) { return /transformer/i.test(t) ? 24 : 0; },
+    idea: "The voltages are in the same ratio as the numbers of turns: more turns on the secondary means a higher voltage out.",
+    alt: "Find the turns ratio first, then multiply or divide the voltage by it.",
+    mistakes: ["Keep primary with primary and secondary with secondary.", "Transformers only work with alternating current."],
+    ex: "A transformer has 400 turns on the primary coil and 20 turns on the secondary coil. The primary voltage is 230 V. Find the secondary voltage." }));
+
+  L.push(build({ id: "echo", subj: "physics", name: "Echoes & sonar", icon: "🦇", draw: "echo",
+    kw: ["echo", "echoes", "sonar", "ultrasound", "reflects", "returns", "bounces back", "cliff", "sea bed", "seabed", "depth of the sea", "speed of sound"],
+    vars: [V("d", "d", "Distance to the wall", "m", "length", ["distance", "away", "deep", "depth", "far"], { ask: ["how far", "distance", "how deep", "depth"] }), V("v", "v", "Speed of sound", "m/s", "speed", ["speed"], { ask: ["speed of sound", "speed"] }), V("t", "t", "Time for the echo", "s", "time", ["after", "later", "takes", "returns"], { ask: ["how long", "time"] })],
+    eqs: [E("d", "v*t/2", { v: "2*d/t", t: "2*d/v" })], finds: ["d", "t", "v"],
+    detect(t) { return /\becho|sonar|bounces back|sea ?bed/i.test(t) ? 26 : 0; },
+    idea: "The sound travels there and back, so the distance to the wall is half of speed × time.",
+    alt: "Work out the total distance the sound travelled, then halve it.",
+    mistakes: ["Forgetting to halve: the time is for the trip there and back.", "Sound is about 340 m/s in air but about 1500 m/s in water."],
+    ex: "A ship sends a sonar pulse down to the sea bed. The echo returns after 0.4 s. The speed of sound in water is 1500 m/s. How deep is the sea?" }));
+
+  L.push(build({ id: "stopping", subj: "physics", name: "Stopping distance", icon: "🛑", draw: "stopping",
+    kw: ["thinking distance", "braking distance", "stopping distance", "reaction time", "driver", "brakes"],
+    vars: [V("v", "v", "Speed", "m/s", "speed", ["speed", "travelling", "traveling", "at"], { ask: ["speed", "how fast"] }), V("tr", "t", "Reaction time", "s", "time", ["reaction", "reacts"], { ask: ["reaction time"] }), V("d1", "thinking", "Thinking distance", "m", "length", ["thinking"], { ask: ["thinking distance"] }), V("d2", "braking", "Braking distance", "m", "length", ["braking"], { ask: ["braking distance"] }), V("D", "stopping", "Stopping distance", "m", "length", ["stopping", "total"], { ask: ["stopping distance", "total distance", "total stopping"] })],
+    eqs: [E("d1", "v*tr", { v: "d1/tr", tr: "d1/v" }), E("D", "d1+d2", { d1: "D-d2", d2: "D-d1" })], finds: ["D", "d1", "d2", "tr"],
+    detect(t) { return /thinking distance|stopping distance|reaction time/i.test(t) ? 26 : 0; },
+    idea: "Stopping distance has two parts: the distance covered while the driver reacts, and the distance covered while the brakes work.",
+    alt: "Thinking distance is just speed × reaction time. Add the braking distance to it.",
+    mistakes: ["Thinking distance depends on the driver; braking distance depends on the road, the brakes and the speed.", "Doubling the speed doubles the thinking distance but roughly quadruples the braking distance."],
+    ex: "A driver travelling at 20 m/s has a reaction time of 0.7 s. The braking distance is 30 m. Find the stopping distance." }));
+
+  /* ---- maths ---- */
+  L.push(build({ id: "sector", subj: "math", name: "Arcs & sectors", icon: "🍕", draw: "sector",
+    kw: ["sector", "arc", "arc length", "area of the sector", "slice", "minor arc", "radius"],
+    vars: [V("th", "θ", "Angle at the centre", "°", "angle", ["angle"], { ask: ["angle"] }), V("r", "r", "Radius", "m", "length", ["radius"], { ask: ["radius"] }), V("s", "arc", "Arc length", "m", "length", ["arc"], { ask: ["arc length", "length of the arc", "arc"] }), V("A", "A", "Sector area", "m²", "area", ["area"], { ask: ["area"] })],
+    eqs: [E("s", "th/360*2*PI*r", { th: "s*360/(2*PI*r)", r: "s*360/(2*PI*th)" }), E("A", "th/360*PI*r^2", { th: "A*360/(PI*r^2)", r: "sqrt(A*360/(PI*th))" })], finds: ["s", "A", "th", "r"],
+    detect(t) { return /\bsector\b|\barc\b/i.test(t) ? 22 : 0; },
+    idea: "A sector is a fraction of a whole circle. The fraction is the angle ÷ 360, and you take that fraction of the circumference or the area.",
+    alt: "Work out the whole circle first, then multiply by angle ÷ 360.",
+    mistakes: ["Arc length uses 2πr; sector area uses πr².", "Use the radius, not the diameter."],
+    ex: "A sector has a radius of 6 cm and an angle of 80°. Find the arc length." }));
+
+  L.push(build({ id: "cosinerule", subj: "math", name: "Cosine rule", icon: "📐", draw: "cosinerule",
+    kw: ["cosine rule", "included angle", "angle between them", "angle between", "two sides", "third side", "triangle"],
+    vars: [V("a", "a", "Side a", "m", "length", [], { ord: 1 }), V("b", "b", "Side b", "m", "length", [], { ord: 2 }), V("C", "C", "Angle between them", "°", "angle", ["angle", "between"], { ask: ["angle"] }), V("c", "c", "Third side", "m", "length", ["third", "opposite"], { ord: 3, ask: ["third side", "other side", "side opposite", "length of the third", "missing side"] })],
+    eqs: [E("c", "sqrt(a^2+b^2-2*a*b*cos(C))", { C: "acos((a^2+b^2-c^2)/(2*a*b))" })], finds: ["c", "C"],
+    detect(t) { return /cosine rule|angle between (them|the two|these)|included angle/i.test(t) ? 24 : 0; },
+    idea: "The cosine rule is Pythagoras with a correction for triangles that are not right-angled: c² = a² + b² − 2ab cos C.",
+    alt: "If C were 90°, cos C would be 0 and you would be left with Pythagoras.",
+    mistakes: ["C must be the angle between sides a and b.", "Work out 2ab cos C before subtracting.", "Take the square root at the end."],
+    ex: "Two sides of a triangle are 7 cm and 9 cm, and the angle between them is 60°. Find the third side." }));
+
+  /* ---- chemistry ---- */
+  L.push(build({ id: "yield", subj: "chemistry", name: "Percentage yield", icon: "⚗️", draw: "yieldbar",
+    kw: ["percentage yield", "percent yield", "% yield", "yield", "theoretical", "actual", "maximum possible", "expected mass", "obtained", "produced"],
+    vars: [V("th", "theoretical", "Theoretical (maximum) mass", "g", "mass", ["theoretical", "maximum", "expected", "possible", "should"], { ord: 1, ask: ["theoretical", "maximum mass"] }), V("ac", "actual", "Actual mass made", "g", "mass", ["actual", "actually", "obtained", "only", "collected", "made", "produced"], { ord: 2, ask: ["actual mass", "mass obtained", "how much was made", "actually made", "mass is actually", "mass is made", "what mass"] }), V("y", "% yield", "Percentage yield", "%", "percent", ["yield"], { ask: ["percentage yield", "percent yield", "% yield", "yield"] })],
+    eqs: [E("y", "ac/th*100", { ac: "y*th/100", th: "ac*100/y" })], finds: ["y", "ac", "th"],
+    detect(t) { return /\byield\b/i.test(t) ? 22 : 0; },
+    idea: "Percentage yield compares what you really collected with the most you could possibly have made.",
+    alt: "Divide the actual mass by the theoretical mass to get a fraction, then turn it into a percentage.",
+    mistakes: ["Actual goes on top, theoretical underneath.", "A yield can never be more than 100%."],
+    ex: "The theoretical mass of a product is 12.0 g but only 9.0 g is obtained. Calculate the percentage yield." }));
+
+  L.push(build({ id: "rf", subj: "chemistry", name: "Chromatography (Rf value)", icon: "🖍️", draw: "chroma",
+    kw: ["chromatography", "rf value", "rf", "solvent front", "spot", "dye", "ink", "pigment", "solvent moved", "solvent travelled", "solvent traveled"],
+    vars: [V("ds", "spot", "Distance moved by the spot", "cm", "length", ["spot", "dye", "ink", "substance", "pigment", "colour", "color"], { ord: 1, ask: ["distance moved by the spot", "how far did the spot"] }), V("dv", "solvent", "Distance moved by the solvent", "cm", "length", ["solvent", "front"], { ord: 2, ask: ["distance moved by the solvent", "solvent front"] }), V("Rf", "Rf", "Rf value", "", "none", ["rf"], { ask: ["rf value", "rf"] })],
+    eqs: [E("Rf", "ds/dv", { ds: "Rf*dv", dv: "ds/Rf" })], finds: ["Rf", "ds", "dv"],
+    detect(t) { return /chromatogra|\brf\b|solvent front/i.test(t) ? 24 : 0; },
+    idea: "The Rf value says how far a substance travelled compared with the solvent. Each substance has its own Rf in a given solvent.",
+    alt: "It is a fraction of the solvent's journey, so it is always between 0 and 1.",
+    mistakes: ["Spot distance on top, solvent distance underneath.", "Measure both from the start line.", "Rf has no units."],
+    ex: "In chromatography a dye spot moves 4.2 cm while the solvent moves 7.0 cm. Calculate the Rf value." }));
+
+  L.push(build({ id: "gasvol", subj: "chemistry", name: "Molar gas volume (24 dm³)", icon: "🎈", draw: "gasvol",
+    kw: ["room temperature and pressure", "rtp", "24 dm3", "24 dm³", "molar volume", "volume of gas", "moles of gas", "dm3 of", "dm³ of", "occupies"], consts: { Vm: 24 },
+    vars: [V("n", "n", "Amount of gas", "mol", "amount", ["moles", "mol"], { ask: ["how many moles", "amount", "moles", "number of moles"] }), V("V", "V", "Volume of gas", "dm³", "volume", ["volume", "occupies"], { ask: ["volume", "what volume", "how much space"] })],
+    eqs: [E("V", "n*Vm", { n: "V/Vm" })], finds: ["V", "n"],
+    detect(t) { return /room temperature and pressure|\brtp\b|molar (gas )?volume/i.test(t) ? 26 : 0; },
+    idea: "At room temperature and pressure, one mole of any gas takes up 24 dm³. So volume = moles × 24.",
+    alt: "Count how many 24 dm³ 'boxes' the gas fills: that is the number of moles.",
+    mistakes: ["Convert cm³ to dm³ by dividing by 1000.", "24 dm³ is only true at room temperature and pressure."],
+    ex: "What volume does 0.25 mol of carbon dioxide occupy at room temperature and pressure?" }));
+
+  L.push(build({ id: "atomeconomy", subj: "chemistry", name: "Atom economy", icon: "♻️", draw: "yieldbar",
+    kw: ["atom economy", "desired product", "useful product", "all the products", "all products", "all the reactants", "total mr", "relative formula mass"],
+    vars: [V("Md", "Mr wanted", "Mr of the wanted product", "", "none", ["desired", "useful", "wanted"], { ord: 1, ask: ["mr of the desired"] }), V("Mt", "Mr total", "Total Mr of all the products", "", "none", ["total", "all", "sum"], { ord: 2, ask: ["total mr"] }), V("ae", "atom economy", "Atom economy", "%", "percent", ["atom economy"], { ask: ["atom economy"] })],
+    eqs: [E("ae", "Md/Mt*100", { Md: "ae*Mt/100", Mt: "Md*100/ae" })], finds: ["ae"],
+    detect(t) { return /atom economy/i.test(t) ? 60 : 0; },
+    idea: "Atom economy asks how much of the starting material ends up in the product you actually want, rather than in waste.",
+    alt: "Divide the Mr of what you want by the Mr of everything made, then make it a percentage.",
+    mistakes: ["Use relative formula masses, not the masses weighed out.", "Include every product in the total, wanted or not."],
+    ex: "The desired product has an Mr of 46 and the total Mr of all the products is 90. Calculate the atom economy." }));
+
+  /* ---- biology ---- */
+  L.push(build({ id: "bmi", subj: "biology", name: "Body mass index (BMI)", icon: "⚖️", draw: "bmi",
+    kw: ["bmi", "body mass index", "tall", "height", "body mass"],
+    vars: [V("m", "m", "Body mass", "kg", "mass", ["mass", "weighs", "weight"], { ask: ["mass", "weigh"] }), V("h", "h", "Height", "m", "length", ["height", "tall"], { ask: ["height", "how tall"] }), V("b", "BMI", "Body mass index", "", "none", ["bmi", "index"], { ask: ["bmi", "body mass index"] })],
+    eqs: [E("b", "m/h^2", { m: "b*h^2", h: "sqrt(m/b)" })], finds: ["b", "m", "h"],
+    detect(t) { return /\bbmi\b|body mass index/i.test(t) ? 28 : 0; },
+    idea: "BMI compares a person's mass with their height squared: BMI = mass ÷ height².",
+    alt: "Square the height first, then divide the mass by that number.",
+    mistakes: ["Height must be in metres, not centimetres.", "Square the height before dividing."],
+    ex: "A person has a mass of 68 kg and is 1.70 m tall. Calculate their BMI." }));
+
+  L.push(build({ id: "mitotic", subj: "biology", name: "Mitotic index", icon: "🧫", draw: "mitotic",
+    kw: ["mitotic index", "mitosis", "dividing", "cells in mitosis", "root tip", "cells were", "cells are"],
+    vars: [V("n", "dividing", "Cells in mitosis", "", "none", ["mitosis", "dividing", "were dividing", "in mitosis"], { ord: 2, ask: ["cells in mitosis", "how many cells are dividing"] }), V("N", "total", "Total cells counted", "", "none", ["total", "counted", "cells", "altogether", "viewed", "seen"], { ord: 1, ask: ["total"] }), V("MI", "mitotic index", "Mitotic index", "%", "percent", ["index"], { ask: ["mitotic index", "index"] })],
+    eqs: [E("MI", "n/N*100", { n: "MI*N/100", N: "n*100/MI" })], finds: ["MI"],
+    detect(t) { return /mitotic index|in mitosis/i.test(t) ? 28 : 0; },
+    idea: "The mitotic index is the share of cells that are busy dividing. A high value means fast growth.",
+    alt: "Divide the dividing cells by all the cells counted and turn it into a percentage.",
+    mistakes: ["Divide by the total number of cells, not by the cells that are not dividing.", "Count every stage of mitosis as dividing."],
+    ex: "A student counts 200 cells in a root tip and finds 36 of them in mitosis. Calculate the mitotic index." }));
+
+  L.push(build({ id: "rq", subj: "biology", name: "Respiratory quotient (RQ)", icon: "🫁", draw: "rq",
+    kw: ["respiratory quotient", "rq", "carbon dioxide produced", "oxygen used", "oxygen consumed", "carbon dioxide given out", "oxygen taken in", "co2", "o2"],
+    vars: [V("c", "CO₂", "Carbon dioxide produced", "cm³", "volume", ["carbon dioxide", "co2", "produced", "given out", "released"], { ord: 1, ask: ["carbon dioxide"] }), V("o", "O₂", "Oxygen used", "cm³", "volume", ["oxygen", "o2", "used", "consumed", "taken in"], { ord: 2, ask: ["oxygen"] }), V("RQ", "RQ", "Respiratory quotient", "", "none", ["rq", "quotient"], { ask: ["respiratory quotient", "rq"] })],
+    eqs: [E("RQ", "c/o", { c: "RQ*o", o: "c/RQ" })], finds: ["RQ"],
+    detect(t) { return /respiratory quotient|\brq\b/i.test(t) ? 28 : 0; },
+    idea: "The respiratory quotient compares the carbon dioxide given out with the oxygen taken in. It shows which fuel is being respired.",
+    alt: "RQ is about 1.0 for carbohydrate, about 0.7 for fat and about 0.9 for protein.",
+    mistakes: ["Carbon dioxide on top, oxygen underneath.", "Use the same units for both volumes."],
+    ex: "An organism produces 102 cm3 of carbon dioxide while using 145 cm3 of oxygen. Calculate the respiratory quotient." }));
+
+  L.push(build({ id: "popdensity", subj: "biology", name: "Population density (quadrats)", icon: "🌼", draw: "quadrat",
+    kw: ["population density", "quadrat", "quadrats", "per square metre", "per m2", "per m²", "daisies", "plants", "field", "number of"],
+    vars: [V("N", "N", "Number counted", "", "none", ["counted", "found", "number", "plants", "daisies", "organisms"], { ask: ["how many", "number of", "estimate the number", "total number"] }), V("A", "A", "Area", "m²", "area", ["area"], { ask: ["area"] }), V("D", "D", "Population density", "per m²", "none", ["density"], { ask: ["population density", "density", "per square metre", "per m2", "per m²"] })],
+    eqs: [E("D", "N/A", { N: "D*A", A: "N/D" })], finds: ["D", "N"],
+    detect(t) { return /population density|quadrat/i.test(t) ? 26 : 0; },
+    idea: "Population density is how many organisms live in each square metre: number ÷ area.",
+    alt: "Find the number in one square metre, then scale up to the whole field if asked.",
+    mistakes: ["Use the total area sampled, not the area of one quadrat, unless only one was used.", "Keep the area in square metres."],
+    ex: "A student counts 84 daisies in quadrats covering a total area of 12 m2. Calculate the population density." }));
+
+  L.push(build({ id: "pulse", subj: "biology", name: "Heart rate from a pulse count", icon: "💓", draw: "pulse",
+    kw: ["pulse", "heart rate", "beats", "heartbeats", "counts", "beats in", "beats per minute", "bpm"],
+    vars: [V("b", "beats", "Beats counted", "", "none", ["beats", "heartbeats", "pulses", "counts"], { ask: ["how many beats", "number of beats"] }), V("t", "t", "Counting time", "s", "time", ["in", "for", "over"], { ask: ["how long"] }), V("hr", "heart rate", "Heart rate", "/min", "rate", ["rate"], { ask: ["heart rate", "pulse rate", "beats per minute", "bpm"] })],
+    eqs: [E("hr", "b/t*60", { b: "hr*t/60", t: "b*60/hr" })], finds: ["hr", "b"],
+    detect(t) { return /(pulse|heart ?beats?|beats) /i.test(t) && /\b(count|counts|counted|in \d+ ?s|seconds)\b/i.test(t) && !/stroke volume|cardiac output/i.test(t) ? 22 : 0; },
+    idea: "Heart rate is beats per minute. If you count for less than a minute, scale the count up to 60 seconds.",
+    alt: "Counting for 15 seconds? Multiply by 4. For 30 seconds, multiply by 2.",
+    mistakes: ["Scale to 60 seconds, not 100.", "Start counting from zero, not one."],
+    ex: "A student counts 19 heartbeats in 15 seconds. Calculate the heart rate in beats per minute." }));
+
+  L.push(build({ id: "npp", subj: "biology", name: "Net primary productivity", icon: "🌿", draw: "npp",
+    kw: ["net primary", "gross primary", "npp", "gpp", "productivity", "respiration", "respiratory losses", "lost in respiration"],
+    vars: [V("G", "GPP", "Gross primary productivity", "kJ", "energy", ["gross", "gpp"], { ord: 1, ask: ["gross primary", "gpp"] }), V("R", "R", "Lost in respiration", "kJ", "energy", ["respiration", "respiratory", "lost"], { ord: 2, ask: ["respiration", "respiratory loss"] }), V("N", "NPP", "Net primary productivity", "kJ", "energy", ["net", "npp"], { ask: ["net primary", "npp"] })],
+    eqs: [E("N", "G-R", { G: "N+R", R: "G-N" })], finds: ["N", "R", "G"],
+    detect(t) { return /primary product|\bnpp\b|\bgpp\b/i.test(t) ? 28 : 0; },
+    idea: "Plants capture energy (gross) but burn some of it in respiration. What is left to grow new tissue is the net amount.",
+    alt: "Think of it as income minus running costs.",
+    mistakes: ["Subtract respiration from gross, not the other way round.", "Keep the same energy units throughout."],
+    ex: "A grassland has a gross primary productivity of 24000 kJ and loses 9000 kJ in respiration. Find the net primary productivity." }));
+
   return { L, build, E, V, cmp };
 })(typeof SV !== "undefined" ? SV : require("./core.js"));
 if (typeof module !== "undefined") module.exports = ST;
