@@ -671,6 +671,131 @@ const ST = (function (SV) {
     mistakes: ["Subtract respiration from gross, not the other way round.", "Keep the same energy units throughout."],
     ex: "A grassland has a gross primary productivity of 24000 kJ and loses 9000 kJ in respiration. Find the net primary productivity." }));
 
+  /* ============================ ADDED IN UPDATE 73 ============================ */
+  L.push(build({ id: "costelec", subj: "physics", name: "Cost of electricity", icon: "💡", draw: "given",
+    kw: ["kwh", "kilowatt-hour", "kilowatt hour", "cost", "costs", "electricity", "bill", "per unit", "running cost", "how much does it cost"],
+    vars: [V("P", "P", "Power", "kW", "power", ["power", "rated", "heater", "kettle", "uses"], { ask: ["power"] }), V("t", "t", "Time used", "h", "time", ["for", "used for", "on for", "runs for"], { ask: ["how long"] }), V("pr", "price", "Price of 1 kWh", "", "none", ["per kwh", "per unit", "a unit", "costs", "price"], { ask: ["price"] }), V("E", "E", "Energy used", "kWh", "energy", ["energy"], { ask: ["energy used", "how many kwh", "how much energy"] }), V("C", "cost", "Cost", "", "none", ["cost"], { ask: ["cost", "how much does it cost", "how much will it cost", "price of running"] })],
+    eqs: [E("E", "P*t", { P: "E/t", t: "E/P" }), E("C", "E*pr", { pr: "C/E", E: "C/pr" })], finds: ["C", "E", "t", "P"],
+    detect(t) { return /kwh|kilowatt.?hour/i.test(t) && /cost|price|bill|pay|p\b|pence|cents?|\$|£|₹/i.test(t) ? 30 : 0; },
+    idea: "Energy in kilowatt-hours is power in kW × time in hours. Multiply by the price of one kWh to get the cost.",
+    alt: "1 kWh is a 1 kW device running for 1 hour.",
+    mistakes: ["Change watts to kilowatts first (÷ 1000).", "Change minutes to hours (÷ 60).", "The answer is in the same money units as the price."],
+    ex: "A 2 kW heater is used for 3 hours. Electricity costs 15 cents per kWh. How much does it cost to run?" }));
+
+  L.push(build({ id: "thunder", subj: "physics", name: "Lightning and thunder", icon: "⛈️", draw: "thunder",
+    kw: ["lightning", "thunder", "flash", "storm", "hear the thunder", "seconds later"], consts: { v: 340 },
+    vars: [V("t", "t", "Gap between flash and thunder", "s", "time", ["later", "after", "gap", "seconds"], { ask: ["how long", "how many seconds"] }), V("d", "d", "Distance to the storm", "m", "length", ["away", "distance", "far"], { ask: ["how far", "distance"] })],
+    eqs: [E("d", "v*t", { t: "d/v" })], finds: ["d", "t"],
+    detect(t) { return /lightning|thunder/i.test(t) ? 30 : 0; },
+    idea: "Light arrives almost at once, but sound travels at about 340 m/s. So distance = 340 × the gap in seconds.",
+    alt: "Every 3 seconds of gap is about 1 km.",
+    mistakes: ["Don't halve it: the sound only travels one way here (unlike an echo).", "Light's travel time is tiny, so ignore it."],
+    ex: "You see a flash of lightning and hear the thunder 6 seconds later. How far away is the storm?" }));
+
+  L.push(build({ id: "latent", subj: "physics", name: "Specific latent heat", icon: "🧊", draw: "given",
+    kw: ["latent heat", "specific latent heat", "melt", "melts", "melting", "boil", "boils", "boiling away", "evaporate", "fusion", "vaporisation", "vaporization", "to steam", "j/kg"],
+    vars: [V("m", "m", "Mass", "kg", "mass", ["mass", "of ice", "of water"], { ask: ["mass", "how much ice", "how much water"] }), V("Lh", "L", "Specific latent heat", "J/kg", "latent", ["latent"], { ask: ["latent heat"] }), V("Q", "E", "Energy", "J", "energy", ["energy", "heat"], { ask: ["energy", "how much heat", "heat needed"] })],
+    eqs: [E("Q", "m*Lh", { m: "Q/Lh", Lh: "Q/m" })], finds: ["Q", "m", "Lh"],
+    phrases: [{ re: /ice|melt|fusion|freez/, set: { Lh: 334000 } }, { re: /boil|steam|vapori|evaporat/, set: { Lh: 2260000 } }],
+    detect(t) { return /latent/i.test(t) || (/\bmelt|boil(s|ing)? away|turn(s|ed)? (in)?to steam/i.test(t) && !/°c|degrees|temperature rise|from \d+ ?°/i.test(t)) ? 26 : 0; },
+    idea: "When something melts or boils, the energy breaks bonds instead of raising the temperature: energy = mass × specific latent heat.",
+    alt: "Ice needs about 334,000 J per kg to melt. Water needs about 2,260,000 J per kg to boil away.",
+    mistakes: ["The temperature does not change while it melts or boils.", "Use kilograms, not grams.", "Melting and boiling have different latent heats."],
+    ex: "How much energy is needed to melt 0.5 kg of ice? The specific latent heat of fusion of ice is 334000 J/kg." }));
+
+  L.push(build({ id: "sinerule", subj: "math", name: "Sine rule", icon: "📐", draw: "sinerule",
+    kw: ["sine rule", "angle a", "angle b", "side a", "side b", "opposite", "triangle"],
+    vars: [V("a", "a", "Side a", "m", "length", ["a =", "side a", "a is"], { ord: 1 }), V("A", "A", "Angle A", "°", "angle", ["angle a", "a ="], { ord: 1 }), V("B", "B", "Angle B", "°", "angle", ["angle b", "b ="], { ord: 2 }), V("b", "b", "Side b", "m", "length", ["b =", "side b", "b is"], { ord: 2, ask: ["side b", "find b", "length of b", "side opposite"] })],
+    eqs: [E("b", "a*sin(B)/sin(A)", { a: "b*sin(A)/sin(B)", B: "asin(b*sin(A)/a)" })], finds: ["b", "a", "B"],
+    detect(t) { return /sine rule/i.test(t) || (/angle a/i.test(t) && /angle b/i.test(t) && /side|cm|m\b/i.test(t)) ? 26 : 0; },
+    idea: "In any triangle, each side divided by the sine of the angle opposite it gives the same number: a ÷ sin A = b ÷ sin B.",
+    alt: "Pair each side with the angle facing it, then set the two pairs equal.",
+    mistakes: ["Pair each side with its OPPOSITE angle.", "Set the calculator to degrees.", "If you need a third angle, use the fact that angles add to 180°."],
+    ex: "In triangle ABC, angle A = 40°, angle B = 65° and side a = 8 cm. Find side b." }));
+
+  L.push(build({ id: "nthterm", subj: "math", name: "Arithmetic sequences", icon: "🔢", draw: "given",
+    kw: ["sequence", "first term", "common difference", "term", "arithmetic", "nth term", "goes up by"],
+    vars: [V("a1", "a", "First term", "", "none", ["first term", "starts at", "begins"], { ask: ["first term"] }), V("dd", "d", "Common difference", "", "none", ["common difference", "difference", "goes up by", "increases by"], { ask: ["common difference"] }), V("n", "n", "Term number", "", "none", ["term number", "find the", "what is the", "work out the", "calculate the", "the"], { ask: ["which term"] }), V("u", "uₙ", "Value of that term", "", "none", ["term is", "value is", "is equal to"], { ask: ["th term", "st term", "nd term", "rd term", "value of the term"] })],
+    eqs: [E("u", "a1+(n-1)*dd", { n: "(u-a1)/dd+1", dd: "(u-a1)/(n-1)", a1: "u-(n-1)*dd" })], finds: ["u", "n", "dd", "a1"],
+    post(vals, text) { const m = text.match(/(\d+)(st|nd|rd|th) term/); if (m && !("n" in vals)) vals.n = +m[1]; },
+    detect(t) { return /(arithmetic )?sequence|common difference|nth term|(\d+)(st|nd|rd|th) term/i.test(t) && /first term|common difference|goes up by|increases by/i.test(t) ? 28 : 0; },
+    idea: "Each step adds the same amount d. To reach term n you take n − 1 steps from the first term: uₙ = a + (n − 1)d.",
+    alt: "The 20th term is 19 steps after the first.",
+    mistakes: ["It is n − 1 steps, not n.", "A falling sequence has a negative d."],
+    ex: "An arithmetic sequence has first term 5 and common difference 3. Find the 20th term." }));
+
+  L.push(build({ id: "mapscale", subj: "math", name: "Map scales", icon: "🗺️", draw: "mapscale",
+    kw: ["map", "scale", "plan", "drawing", "1:", "real distance", "actual distance", "on the map"],
+    vars: [V("m", "map", "Distance on the map", "cm", "length", ["apart", "on the map", "map", "measures"], { ask: ["on the map", "map distance", "how far apart on the map"] }), V("s", "scale", "Scale (1 : …)", "", "none", ["scale"], {}), V("D", "real", "Real distance", "km", "length", ["real", "actual"], { ask: ["real distance", "actual distance", "how far apart are", "in real life", "in km"] })],
+    eqs: [E("D", "m*s/100000", { m: "D*100000/s", s: "D*100000/m" })], finds: ["D", "m"],
+    post(vals, text) { const m = text.match(/1\s*:\s*([\d][\d,\s]*\d|\d)/); if (m) vals.s = +m[1].replace(/[,\s]/g, ""); },
+    detect(t) { return /\b1\s*:\s*\d/.test(t) && /map|plan|scale|drawing/i.test(t) ? 34 : 0; },
+    idea: "A scale of 1 : 25,000 means 1 cm on the map is 25,000 cm in real life. Multiply, then change units.",
+    alt: "Work in centimetres first, then divide by 100,000 to get kilometres.",
+    mistakes: ["Change units at the end: 100 cm = 1 m, 1,000 m = 1 km.", "To go from real to map, divide by the scale instead."],
+    ex: "On a map with scale 1:25000, two towns are 8 cm apart. What is the real distance between them?" }));
+
+  L.push(build({ id: "titration", subj: "chemistry", name: "Titration (1 : 1 acid and alkali)", icon: "🧪", draw: "given",
+    kw: ["titration", "neutralised", "neutralized", "neutralise", "neutralize", "burette", "pipette", "end point", "acid", "alkali", "hydroxide"],
+    vars: [V("ca", "c(acid)", "Concentration of the acid", "mol/L", "conc", ["acid", "hcl", "hydrochloric", "nitric"], { ask: ["concentration of the acid", "concentration of the hydrochloric", "concentration of the hcl", "concentration of the nitric"] }), V("Va", "V(acid)", "Volume of acid", "mL", "volume", ["acid", "hcl", "hydrochloric", "nitric"], { ask: ["volume of acid", "volume of the acid", "volume of hydrochloric"] }), V("cb", "c(alkali)", "Concentration of the alkali", "mol/L", "conc", ["hydroxide", "naoh", "koh", "alkali", "base"], { ask: ["concentration of the alkali", "concentration of the sodium hydroxide", "concentration of the naoh", "concentration of the potassium"] }), V("Vb", "V(alkali)", "Volume of alkali", "mL", "volume", ["hydroxide", "naoh", "koh", "alkali", "base"], { ask: ["volume of alkali", "volume of the alkali", "volume of sodium hydroxide"] })],
+    eqs: [E("ca", "cb*Vb/Va", { cb: "ca*Va/Vb", Va: "cb*Vb/ca", Vb: "ca*Va/cb" })], finds: ["ca", "cb", "Va", "Vb"],
+    detect(t) { return /titrat|neutrali[sz]|burette|end ?point/i.test(t) && /acid/i.test(t) && /hydroxide|alkali|naoh|koh|base/i.test(t) && !/sulfuric|sulphuric|h2so4/i.test(t) ? 40 : 0; },
+    idea: "At the end point, moles of acid = moles of alkali (for a 1 : 1 reaction like HCl + NaOH). Moles = concentration × volume.",
+    alt: "Find the moles of the one you know fully, then divide by the other volume.",
+    mistakes: ["Change cm³ to dm³ (÷ 1000) if you work out moles.", "This 1 : 1 method does not work for sulfuric acid, which needs 2 moles of NaOH for each mole of acid."],
+    ex: "25.0 cm3 of sodium hydroxide of concentration 0.10 mol/dm3 is neutralised by 20.0 cm3 of hydrochloric acid. Calculate the concentration of the acid." }));
+
+  L.push(build({ id: "rxnrate", subj: "chemistry", name: "Rate of reaction", icon: "⏲️", draw: "given",
+    kw: ["rate of reaction", "mean rate", "average rate", "gas collected", "gas syringe", "produced in", "collected in", "reaction rate"],
+    vars: [V("V", "V", "Gas made", "mL", "volume", ["gas", "collected", "produced", "made", "of hydrogen", "of carbon dioxide", "of oxygen"], { ask: ["how much gas", "volume of gas"] }), V("t", "t", "Time", "s", "time", ["in", "after", "over"], { ask: ["how long", "time"] }), V("r", "rate", "Mean rate (cm³ per second)", "", "none", ["rate"], { ask: ["rate", "mean rate", "average rate"] })],
+    eqs: [E("r", "V/t", { V: "r*t", t: "V/r" })], finds: ["r", "V", "t"],
+    detect(t) { return /rate/i.test(t) && /gas|reaction|collected|produced|syringe/i.test(t) && /cm3|cm³|ml|dm3/i.test(t) ? 28 : 0; },
+    idea: "Mean rate of reaction = amount of product ÷ time taken, for example cm³ of gas per second.",
+    alt: "If it made 60 cm³ in 30 s, that is 2 cm³ every second on average.",
+    mistakes: ["Use the time in seconds.", "The rate is fastest at the start and slows as the reactants are used up."],
+    ex: "In a reaction, 48 cm3 of hydrogen gas is collected in 60 seconds. Calculate the mean rate of reaction." }));
+
+  L.push(build({ id: "avogadro", subj: "chemistry", name: "Avogadro's number", icon: "⚛️", draw: "given",
+    kw: ["molecules", "atoms", "particles", "ions", "avogadro", "how many molecules", "how many atoms", "number of"], consts: { NA: 6.022e23 },
+    vars: [V("n", "n", "Amount", "mol", "amount", ["mol", "moles"], { ask: ["how many moles", "moles"] }), V("N", "N", "Number of particles", "", "none", ["molecules", "atoms", "particles", "ions"], { ask: ["how many molecules", "how many atoms", "how many particles", "how many ions", "number of"] })],
+    eqs: [E("N", "n*NA", { n: "N/NA" })], finds: ["N", "n"],
+    detect(t) { if (/\d\s*(g|kg|mg|grams?)\b/i.test(t) && /mol|\bmr\b|molar|relative/i.test(t) || /\d\s*(g|kg|mg|grams?)\b/i.test(t)) return 0; return /avogadro|how many (molecules|atoms|particles|ions)|number of (molecules|atoms|particles|ions)/i.test(t) || (/molecules|atoms|particles/i.test(t) && /×\s*10|x\s*10|e2\d|10\^/i.test(t) && /mol/i.test(t)) ? 30 : 0; },
+    idea: "One mole of anything contains 6.02 × 10²³ particles (Avogadro's number). Particles = moles × 6.02 × 10²³.",
+    alt: "A mole is just a very large counting number, like a dozen is 12.",
+    mistakes: ["Count the right particle: 1 molecule of H₂O has 3 atoms.", "Divide by 6.02 × 10²³ to go from particles back to moles."],
+    ex: "How many molecules are there in 0.5 mol of water?" }));
+
+  L.push(build({ id: "potometer", subj: "biology", name: "Transpiration rate (potometer)", icon: "🌿", draw: "potometer",
+    kw: ["potometer", "bubble", "transpiration", "capillary", "water uptake", "radius", "moved"],
+    vars: [V("r", "r", "Radius of the capillary tube", "mm", "length", ["radius"], { ask: ["radius"] }), V("d", "d", "Distance the bubble moved", "mm", "length", ["moved", "moves", "travelled", "traveled", "bubble"], { ask: ["how far"] }), V("t", "t", "Time", "min", "time", ["in", "over", "after"], { ask: ["how long"] }), V("q", "rate", "Water uptake (mm³ per minute)", "", "none", ["rate"], { ask: ["rate", "water uptake", "rate of transpiration", "rate of water uptake"] })],
+    eqs: [E("q", "PI*r^2*d/t", { d: "q*t/(PI*r^2)", t: "PI*r^2*d/q" })], finds: ["q", "d"],
+    detect(t) { return /potometer/i.test(t) || (/bubble/i.test(t) && /transpir|water uptake|capillary/i.test(t)) ? 34 : 0; },
+    idea: "The water taken up fills a cylinder in the tube: volume = π × r² × distance moved. Divide by the time for the rate.",
+    alt: "A wider tube or a longer bubble movement both mean more water.",
+    mistakes: ["Use the radius, not the diameter.", "Keep lengths in mm to get mm³.", "The potometer measures water uptake, which is close to, but not exactly, water lost."],
+    ex: "In a potometer the air bubble moved 45 mm in 5 minutes. The capillary tube has a radius of 0.5 mm. Calculate the rate of water uptake." }));
+
+  L.push(build({ id: "reaction", subj: "biology", name: "Reaction time (ruler drop)", icon: "📏", draw: "rulerdrop",
+    kw: ["reaction time", "ruler", "ruler drop", "catch", "caught", "dropped", "falls"], consts: { g: 9.81 },
+    vars: [V("d", "d", "Distance the ruler fell", "cm", "length", ["fell", "falls", "dropped", "caught", "at", "distance"], { ask: ["how far"] }), V("t", "t", "Reaction time", "s", "time", ["reaction time"], { ask: ["reaction time", "how long", "time"] })],
+    eqs: [E("t", "sqrt(2*(d/100)/g)", { d: "100*g*t^2/2" })], finds: ["t", "d"],
+    detect(t) { return /ruler/i.test(t) && /catch|caught|drop|reaction/i.test(t) ? 34 : 0; },
+    idea: "The ruler falls freely, so the distance it drops before you catch it tells your reaction time: t = √(2d ÷ g).",
+    alt: "A shorter drop means a faster reaction.",
+    mistakes: ["Change cm to m first.", "Repeat the test several times and take the mean."],
+    ex: "In a ruler drop test the ruler fell 18 cm before it was caught. Calculate the reaction time." }));
+
+  L.push(build({ id: "foodenergy", subj: "biology", name: "Energy in food (burning food)", icon: "🥜", draw: "given",
+    kw: ["peanut", "crisp", "burned", "burnt", "burns", "energy in food", "food sample", "calorimetry"], consts: { c: 4.2 },
+    vars: [V("mw", "V(water)", "Volume of water (1 cm³ = 1 g)", "mL", "volume", ["water", "of water", "containing", "contains", "tube"], { ask: ["volume of water", "mass of water"] }), V("dT", "ΔT", "Temperature rise", "°C", "temp", ["rose by", "rise", "increased by", "went up by"], { ask: ["temperature rise"] }), V("mf", "m(food)", "Mass of food", "g", "mass", ["peanut", "crisp", "food", "cracker", "nut", "bread", "a", "weighing", "of"], { ask: ["mass of food"] }), V("e", "energy", "Energy per gram of food (J/g)", "", "none", ["per gram"], { ask: ["per gram", "energy released", "energy per gram", "energy in each gram", "how much energy", "energy content"] })],
+    eqs: [E("e", "mw*c*dT/mf", { mw: "e*mf/(c*dT)", dT: "e*mf/(c*mw)" })], finds: ["e"],
+    post(vals, text) { if (!("dT" in vals)) { const m = text.match(/from (\d+(\.\d+)?) ?°?c? to (\d+(\.\d+)?) ?°?c/); if (m) vals.dT = +m[3] - +m[1]; } },
+    detect(t) { return /(peanut|crisp|food|cracker|nut|marshmallow|bread)/i.test(t) && /burn|burnt|burned|set alight/i.test(t) && /water/i.test(t) ? 34 : 0; },
+    idea: "The burning food heats the water. Energy = mass of water × 4.2 × temperature rise. Divide by the mass of food for joules per gram.",
+    alt: "1 g of water needs 4.2 J to warm by 1 °C.",
+    mistakes: ["Use the temperature rise, not the final temperature.", "1 cm³ of water has a mass of 1 g.", "Much heat escapes to the air, so the real value is higher than the result."],
+    ex: "A 0.8 g peanut is burned under a tube containing 20 cm3 of water. The temperature of the water rose by 30 °C. Calculate the energy released per gram of peanut." }));
+
   return { L, build, E, V, cmp };
 })(typeof SV !== "undefined" ? SV : require("./core.js"));
 if (typeof module !== "undefined") module.exports = ST;
